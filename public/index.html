@@ -36,6 +36,18 @@ h1{font:700 34px/1.1 var(--head);letter-spacing:-1px;margin:0;text-wrap:balance}
 <p id="count">Cargando la lista...</p>
 <div id="note" role="status"></div>
 <style>
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:50;display:flex;align-items:center;gap:12px;max-width:min(92vw,420px);padding:10px 18px 10px 10px;background:#1b1530;color:#fff;border-radius:22px;box-shadow:0 14px 34px rgba(91,33,182,.35),0 2px 6px rgba(0,0,0,.18);transform:translate(-50%,-140%) scale(.92);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .25s}
+#toast.on{transform:translate(-50%,0) scale(1);opacity:1}
+#toast .tico{flex:none;width:46px;height:46px;border-radius:15px;background:#f3eeff;display:grid;place-items:center;font-size:26px;line-height:1}
+#toast .tico img{width:36px;height:36px}
+#toast .ttx{min-width:0;line-height:1.25}
+#toast small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c4b5fd;font-size:12px;font-weight:600;letter-spacing:.2px}
+#toast b{display:block;font:700 16px/1.25 var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast .ck{flex:none;width:24px;height:24px;border-radius:50%;background:#22c55e;display:grid;place-items:center}
+#toast .ck svg{width:14px;height:14px}
+</style>
+<div id="toast" role="status" aria-live="polite"><span class="tico"></span><span class="ttx"><small></small><b></b></span><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span></div>
+<style>
 form[hidden]{display:none}
 form{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
 form input,form select{width:100%;min-width:0;min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px}
@@ -125,6 +137,13 @@ function showMe(){$("me").textContent=me?"Soy "+me:"¿Quién eres?";$("namebox")
 showMe();
 $("me").onclick=()=>{$("namebox").style.display="grid";$("name").value=me;$("name").focus()};
 $("namebox").onsubmit=e=>{e.preventDefault();const v=$("name").value.trim();if(!v)return;me=v;try{localStorage.setItem("mercado-nombre",me)}catch(x){}showMe()};
+let toastT=0;
+function toast(it){const n=$("toast");
+ n.querySelector(".tico").replaceChildren(icoEl(it).firstChild||"🛒");
+ n.querySelector("small").textContent="Agregado a "+it.cat.replace(/^\S+\s/,"");
+ n.querySelector("b").textContent=it.t;
+ clearTimeout(toastT);n.classList.remove("on");void n.offsetWidth;n.classList.add("on");
+ toastT=setTimeout(()=>n.classList.remove("on"),2600)}
 function note(t){const n=$("note");n.textContent=t||"";n.style.display=t?"block":"none"}
 function el(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x}
 let active=-1;
@@ -162,7 +181,7 @@ $("lock").onsubmit=e=>{e.preventDefault();clave=$("clave").value.trim();if(!clav
  try{localStorage.setItem("mercadito-clave",clave)}catch(x){}$("clave").value="";note("");load()};
 $("add").onsubmit=async e=>{e.preventDefault();const t=$("item").value.trim();if(!t)return;
  const cat=catFor(t);$("item").value="";note("");
- if(!await change("POST",{t,cat,by:me})&&!$("item").value)$("item").value=t};
+ if(await change("POST",{t,cat,by:me}))toast({t,cat});else if(!$("item").value)$("item").value=t};
 $("clear").onclick=()=>{const b=$("clear");
  if(!armed){b.textContent="Toca otra vez para borrarlos";armed=setTimeout(()=>{armed=0;b.textContent="Borrar lo que ya compramos"},3500);return}
  clearTimeout(armed);armed=0;b.textContent="Borrar lo que ya compramos";
