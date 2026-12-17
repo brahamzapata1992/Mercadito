@@ -8,28 +8,28 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mercadito">
-<meta name="theme-color" content="#ffe0ec">
+<meta name="theme-color" content="#ffffff">
 <style>
 /* lista móvil de una columna: escribir arriba, secciones abajo */
-:root{--bg:#ffdbe9;--card:#fffffff0;--ink:#5b1a3a;--muted:#8a476a;--accent:#c62a6f;--on:#fff;--line:#f3c3da;--font:'Nunito',system-ui,sans-serif;color-scheme:light}
+:root{--bg:#f3f0fa;--card:#fff;--ink:#1b1530;--muted:#5b5670;--accent:#5b21b6;--on:#fff;--line:#e6e0f2;--font:'Inter',system-ui,sans-serif;--head:'Space Grotesk','Inter',system-ui,sans-serif;color-scheme:light}
 *{box-sizing:border-box}
-html{background:#ecdcff}
-body{margin:0;min-height:100vh;background:linear-gradient(165deg,#ffe0ec,#ffd1e3 55%,#ecdcff);color:var(--ink);font:17px/1.4 var(--font)}
+html{background:#fff}
+body{margin:0;min-height:100vh;background:#fff;color:var(--ink);font:17px/1.4 var(--font)}
 main{max-width:520px;margin:auto;padding:20px 16px 60px}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 li .ico{font-size:26px;line-height:1;margin:0 10px 0 2px;flex:none}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap">
 </head>
 <body>
 <main>
 <style>
 header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-size:28px;font-weight:800;margin:0;text-wrap:balance}
+h1{font:700 34px/1.1 var(--head);letter-spacing:-1px;margin:0;text-wrap:balance}
 #count{color:var(--muted);margin:4px 0 16px}
-#me{background:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;color:var(--muted)}
+#me{background:#ede7ff;border:0;border-radius:99px;padding:8px 14px;color:#4c1d95;font-weight:600}
 #note{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
 </style>
 <header><h1>🛒 Mercadito</h1><button id="me" type="button">¿Quién eres?</button></header>
@@ -53,15 +53,15 @@ form input,form select{width:100%;min-width:0;min-height:48px;background:var(--b
 <div class="row"><input id="clave" type="password" placeholder="Clave"><button class="primary">Entrar</button></div>
 </form>
 <form id="add" hidden>
-<input id="item" maxlength="100" placeholder="¿Qué falta? leche, huevos, arepas..." aria-label="Producto" autocomplete="off">
-<div class="row"><select id="sec" aria-label="Sección"></select><button class="primary">Agregar</button></div>
+<div class="row"><input id="item" maxlength="100" placeholder="¿Qué falta?" aria-label="Producto" autocomplete="off"><button class="primary">Agregar</button></div>
+
 </form>
 <style>
-h2{font-size:15px;font-weight:800;color:var(--muted);margin:22px 0 8px}
-ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-li{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+h2{font:700 20px/1.2 var(--head);color:var(--ink);margin:20px 0 4px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:0}
+li{display:flex;align-items:center;gap:4px;background:none;border:0;border-bottom:1px solid #eeeaf6;border-radius:0}
 .tick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 12px;background:none;border:0;text-align:left}
-.box{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;font-weight:800}
+.box{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #7c5cd6;display:grid;place-items:center;font-weight:800}
 .txt{min-width:0;overflow-wrap:anywhere;font-weight:700}
 .txt small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
 li.done .box{background:var(--accent);color:var(--on)}
@@ -75,17 +75,17 @@ li.done .txt{text-decoration:line-through;color:var(--muted)}
 <p id="empty">No falta nada por ahora 🎉</p>
 <button id="clear" type="button">Borrar lo que ya compramos</button>
 <style>
-#tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;margin:12px -16px 0;position:sticky;top:0;z-index:5;background:#ffe0ecf5;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);scrollbar-width:none}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;margin:12px -16px 0;position:sticky;top:0;z-index:5;background:#fffffff2;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);scrollbar-width:none}
 #tabs::-webkit-scrollbar{display:none}
 #tabs[hidden]{display:none}
-.chip{flex:none;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 15px;font-weight:700;font-size:15px;white-space:nowrap}
+.chip{flex:none;min-height:44px;border:0;background:#f3f0fa;color:#3b3654;border-radius:99px;padding:0 15px;font-weight:700;font-size:15px;white-space:nowrap}
 .chip b{margin-left:4px;font-weight:800;opacity:.75}
 .chip[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
-li .ico{width:48px;height:48px;margin:0;border-radius:14px;background:#ffe3ee;display:grid;place-items:center;font-size:26px}
+li .ico{width:50px;height:50px;margin:0;border-radius:16px;background:#f3eeff;display:grid;place-items:center;font-size:26px}
 .tick .txt{flex:1}
-.h2b{background:none;border:0;padding:6px 0;font:inherit;font-weight:800;color:var(--muted);text-align:left}
+.h2b{background:none;border:0;padding:6px 0;font:inherit;color:inherit;text-align:left}
 .none{color:var(--muted);text-align:center;margin:22px 0}
-#fab{position:fixed;right:max(20px,calc(50% - 240px));bottom:24px;z-index:6;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:var(--on);font-size:34px;line-height:1;box-shadow:0 8px 18px #c62a6f59}
+#fab{position:fixed;right:max(20px,calc(50% - 240px));bottom:24px;z-index:6;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:var(--on);font-size:34px;line-height:1;box-shadow:0 8px 18px #5b21b659}
 #fab[hidden]{display:none}
 main{padding-bottom:110px}
 </style>
@@ -98,9 +98,9 @@ const ICONS0=[[/pizza/i,"🍕"],[/nugget/i,"🍗"],[/papas? (congel|fritas)|chip
 const ICONS=ICONS0.concat([[/leche/i,"🥛"],[/huevo/i,"🥚"],[/queso/i,"🧀"],[/yogur/i,"🥣"],[/mantequilla/i,"🧈"],[/arepa/i,"🫓"],[/\bpan\b/i,"🍞"],[/caf[eé]/i,"☕"],[/cereal|avena/i,"🥣"],[/chocolate/i,"🍫"],[/banano|guineo/i,"🍌"],[/aguacate/i,"🥑"],[/manzana/i,"🍎"],[/lim[oó]n/i,"🍋"],[/mango/i,"🥭"],[/fresa/i,"🍓"],[/uva/i,"🍇"],[/pera/i,"🍐"],[/piña/i,"🍍"],[/naranja/i,"🍊"],[/sand[ií]a/i,"🍉"],[/tomate/i,"🍅"],[/cebolla/i,"🧅"],[/zanahoria/i,"🥕"],[/papa/i,"🥔"],[/lechuga|espinaca/i,"🥬"],[/br[oó]coli/i,"🥦"],[/pepino/i,"🥒"],[/pimenti/i,"🫑"],[/ajo/i,"🧄"],[/ma[ií]z/i,"🌽"],[/pl[aá]tano/i,"🍌"],[/carne|res\b/i,"🥩"],[/pollo/i,"🍗"],[/pescado|at[uú]n/i,"🐟"],[/arroz/i,"🍚"],[/pasta|espagueti/i,"🍝"],[/agua/i,"💧"],[/jugo/i,"🧃"],[/pañal/i,"👶"],[/tetero|f[oó]rmula/i,"🍼"],[/shampoo|champ[uú]/i,"🧴"],[/jab[oó]n/i,"🧼"],[/cepillo|crema dental/i,"🪥"],[/papel/i,"🧻"],[/detergente|suavizante|cloro|lavaloza/i,"🧽"],[/basura/i,"🗑️"]]);
 const iconFor=(t,c)=>{const h=ICONS.find(([r])=>r.test(t));return h?h[1]:(String(c||"").split(" ")[0]||"🛍️")};
 const $=i=>document.getElementById(i);
-const sec=$("sec");SECS.forEach((s,i)=>sec.add(new Option(s,i)));sec.value=SECS.length-1;
+const catFor=t=>{const h=HINTS.find(([r])=>r.test(t));return SECS[h?h[1]:SECS.length-1]};
 const idx=x=>{const i=SECS.indexOf(x.cat);return i<0?SECS.length-1:i};
-let manual=false,me="",clave="",items=[],armed=0,ver=0,busy=0;
+let me="",clave="",items=[],armed=0,ver=0,busy=0;
 try{clave=localStorage.getItem("mercadito-clave")||""}catch(e){}
 async function api(method,body){
  const r=await fetch("/api/items",{method,headers:{"x-clave":encodeURIComponent(clave),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
@@ -122,12 +122,9 @@ function showMe(){$("me").textContent=me?"Soy "+me:"¿Quién eres?";$("namebox")
 showMe();
 $("me").onclick=()=>{$("namebox").style.display="grid";$("name").value=me;$("name").focus()};
 $("namebox").onsubmit=e=>{e.preventDefault();const v=$("name").value.trim();if(!v)return;me=v;try{localStorage.setItem("mercado-nombre",me)}catch(x){}showMe()};
-sec.onchange=()=>manual=true;
-$("item").oninput=()=>{if(manual)return;const h=HINTS.find(([r])=>r.test($("item").value));sec.value=h?h[1]:SECS.length-1};
 function note(t){const n=$("note");n.textContent=t||"";n.style.display=t?"block":"none"}
 function el(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x}
 let active=-1;
-function syncSec(){if(!manual)sec.value=active>=0?active:SECS.length-1}
 function render(){
  const box=$("list");box.replaceChildren();
  const left=items.filter(x=>!x.done),done=items.filter(x=>x.done);
@@ -135,12 +132,12 @@ function render(){
  if(active>=0&&!cnt[active]&&!done.some(x=>idx(x)==active))active=-1;
  const tabs=$("tabs"),sx=tabs.scrollLeft;tabs.replaceChildren();
  const chip=(label,n,i)=>{const b=el("button","chip");b.type="button";b.setAttribute("aria-pressed",active==i);b.append(label+" ",el("b","",n));
-  b.onclick=()=>{active=i;manual=false;syncSec();render();b.scrollIntoView({inline:"center",block:"nearest"})};tabs.append(b)};
+  b.onclick=()=>{active=i;render();b.scrollIntoView({inline:"center",block:"nearest"})};tabs.append(b)};
  chip("Todo",left.length,-1);
  SECS.forEach((s,i)=>{if(cnt[i]||i==active)chip(s,cnt[i],i)});
  tabs.scrollLeft=sx;
  const group=(title,rows,go)=>{if(!rows.length)return;const h=el("h2");
-  if(active<0&&go!=null){const hb=el("button","h2b",title+" ›");hb.type="button";hb.onclick=()=>{active=go;manual=false;syncSec();render();window.scrollTo({top:0})};h.append(hb)}else h.textContent=title;
+  if(active<0&&go!=null){const hb=el("button","h2b",title+" ›");hb.type="button";hb.onclick=()=>{active=go;render();window.scrollTo({top:0})};h.append(hb)}else h.textContent=title;
   box.append(h);const ul=el("ul");
   for(const it of rows){const li=el("li",it.done?"done":"");const b=el("button","tick");b.type="button";b.setAttribute("aria-pressed",!!it.done);
    const t=el("span","txt",String(it.t||""));if(it.by)t.append(el("small","","Lo puso "+it.by));
@@ -158,8 +155,8 @@ $("fab").onclick=()=>{window.scrollTo({top:0,behavior:"smooth"});$("item").focus
 $("lock").onsubmit=e=>{e.preventDefault();clave=$("clave").value.trim();if(!clave)return;
  try{localStorage.setItem("mercadito-clave",clave)}catch(x){}$("clave").value="";note("");load()};
 $("add").onsubmit=async e=>{e.preventDefault();const t=$("item").value.trim();if(!t)return;
- const s=+sec.value;$("item").value="";manual=false;syncSec();note("");
- if(!await change("POST",{t,cat:SECS[s],by:me})&&!$("item").value)$("item").value=t};
+ const cat=catFor(t);$("item").value="";note("");
+ if(!await change("POST",{t,cat,by:me})&&!$("item").value)$("item").value=t};
 $("clear").onclick=()=>{const b=$("clear");
  if(!armed){b.textContent="Toca otra vez para borrarlos";armed=setTimeout(()=>{armed=0;b.textContent="Borrar lo que ya compramos"},3500);return}
  clearTimeout(armed);armed=0;b.textContent="Borrar lo que ya compramos";
