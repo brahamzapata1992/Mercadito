@@ -100,18 +100,18 @@ const iconFor=(t,c)=>{const h=ICONS.find(([r])=>r.test(t));return h?h[1]:(String
 const $=i=>document.getElementById(i);
 const catFor=t=>{const h=HINTS.find(([r])=>r.test(t));return SECS[h?h[1]:SECS.length-1]};
 const idx=x=>{const i=SECS.indexOf(x.cat);return i<0?SECS.length-1:i};
-let me="",clave="",items=[],armed=0,ver=0,busy=0;
+let shown=0,me="",clave="",items=[],armed=0,ver=0,busy=0;
 try{clave=localStorage.getItem("mercadito-clave")||""}catch(e){}
 async function api(method,body){
  const r=await fetch("/api/items",{method,headers:{"x-clave":encodeURIComponent(clave),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
  const d=await r.json().catch(()=>({}));
  if(!r.ok){if(r.status==401)locked(true);throw new Error(d.error||"No se pudo conectar.")}
  return d}
-function locked(v){$("lock").hidden=!v;$("add").hidden=v;$("tabs").hidden=v;$("fab").hidden=v;if(v){items=[];$("list").replaceChildren();$("clear").style.display="none";$("empty").style.display="none";$("count").textContent=""}}
+function locked(v){$("lock").hidden=!v;$("add").hidden=v;$("tabs").hidden=v;$("fab").hidden=v;if(v){shown=0;items=[];$("list").replaceChildren();$("clear").style.display="none";$("empty").style.display="none";$("count").textContent=""}}
 async function load(){
  if(!clave){locked(true);return}
  if(busy)return;const v=ver;
- try{const d=await api("GET");if(v!=ver||busy)return;locked(false);note("");items=d.items.sort((a,b)=>a.at-b.at);render()}
+ try{const d=await api("GET");if(v!=ver||busy)return;locked(false);note("");const nx=d.items.sort((a,b)=>a.at-b.at),same=JSON.stringify(nx)==JSON.stringify(items);items=nx;if(!same||!shown){shown=1;render()}}
  catch(e){note(e.message)}}
 async function change(method,body){
  busy++;ver++;
@@ -126,11 +126,11 @@ function note(t){const n=$("note");n.textContent=t||"";n.style.display=t?"block"
 function el(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x}
 let active=-1;
 function render(){
- const box=$("list");box.replaceChildren();
+ const y=window.scrollY,tabs=$("tabs"),sx=tabs.scrollLeft,box=$("list");box.replaceChildren();
  const left=items.filter(x=>!x.done),done=items.filter(x=>x.done);
  const cnt=SECS.map((s,i)=>left.filter(x=>idx(x)==i).length);
  if(active>=0&&!cnt[active]&&!done.some(x=>idx(x)==active))active=-1;
- const tabs=$("tabs"),sx=tabs.scrollLeft;tabs.replaceChildren();
+ tabs.replaceChildren();
  const chip=(label,n,i)=>{const b=el("button","chip");b.type="button";b.setAttribute("aria-pressed",active==i);b.append(label+" ",el("b","",n));
   b.onclick=()=>{active=i;render();b.scrollIntoView({inline:"center",block:"nearest"})};tabs.append(b)};
  chip("Todo",left.length,-1);
@@ -150,6 +150,7 @@ function render(){
  $("count").textContent=left.length==1?"Falta 1 cosa":"Faltan "+left.length+" cosas";
  $("empty").style.display=items.length?"none":"block";
  $("clear").style.display=done.length?"block":"none";
+ window.scrollTo(0,y);
 }
 $("fab").onclick=()=>{window.scrollTo({top:0,behavior:"smooth"});$("item").focus({preventScroll:true})};
 $("lock").onsubmit=e=>{e.preventDefault();clave=$("clave").value.trim();if(!clave)return;
