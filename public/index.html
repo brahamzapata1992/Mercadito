@@ -79,11 +79,16 @@ li{display:flex;align-items:center;gap:4px;background:none;border:0;border-botto
 .txt small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
 li.done .box{background:var(--accent);color:var(--on)}
 li.done .txt{text-decoration:line-through;color:var(--muted)}
-.del{flex:none;width:44px;height:48px;background:none;border:0;color:var(--muted);font-size:22px}
+.sw{flex:1;min-width:0;display:flex;align-items:center;background:#fff;touch-action:pan-y;transition:transform .28s cubic-bezier(.2,.9,.3,1);will-change:transform}
+li{position:relative;overflow:hidden;transition:max-height .22s ease,opacity .22s}
+.bgd{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;background:#ef4444;color:#fff;font-weight:700;opacity:0;transition:background .15s}
+li.sg .bgd{opacity:1}li.sg.armed .bgd{background:#b91c1c}
+#hint{display:none;margin:10px 2px 0;color:var(--muted);font-size:13px}
 #empty{display:none;text-align:center;color:var(--muted);margin:32px 0}
 #clear{display:none;width:100%;margin-top:20px;min-height:48px;background:none;border:1px solid var(--line);border-radius:12px;color:var(--muted)}
 </style>
 <nav id="tabs" aria-label="Categorías" hidden></nav>
+<p id="hint">Para eliminar un producto, deslízalo hacia la izquierda ←</p>
 <div id="list"></div>
 <p id="empty">No falta nada por ahora 🎉</p>
 <button id="clear" type="button">Borrar lo que ya compramos</button>
@@ -154,6 +159,21 @@ function el(tag,cls,text){const x=document.createElement(tag);if(cls)x.className
 let active=-1;
 function icoEl(it){const s=el("span","ico"),f=picFor(String(it.t||""));
  if(f){const im=document.createElement("img");im.src="/icons/"+f;im.alt="";im.width=40;im.height=40;im.decoding="async";s.append(im)}else s.textContent=iconFor(it.t,it.cat);return s}
+function swipe(li,sw,it){let x0=0,y0=0,dx=0,mode=0,id=null,moved=0;
+ const thr=()=>Math.min(120,sw.offsetWidth*.35);
+ li.addEventListener("click",e=>{if(moved){e.stopPropagation();e.preventDefault()}},true);
+ sw.addEventListener("pointerdown",e=>{if(e.button>0)return;x0=e.clientX;y0=e.clientY;dx=0;mode=0;id=e.pointerId});
+ sw.addEventListener("pointermove",e=>{if(id!==e.pointerId)return;const mx=e.clientX-x0,my=e.clientY-y0;
+  if(!mode){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)*1.2){mode=1;moved=1;try{sw.setPointerCapture(id)}catch(x){}sw.style.transition="none";li.classList.add("sg")}else if(Math.abs(my)>8)mode=2}
+  if(mode==1){dx=Math.min(0,mx);sw.style.transform="translateX("+dx+"px)";li.classList.toggle("armed",dx<-thr())}});
+ const end=async e=>{if(id!==e.pointerId)return;id=null;setTimeout(()=>moved=0,60);if(mode!=1)return;mode=0;
+  sw.style.transition="";
+  if(dx<-thr()){sw.style.transform="translateX(-110%)";li.style.maxHeight=li.offsetHeight+"px";void li.offsetHeight;
+   setTimeout(()=>{li.style.maxHeight="0";li.style.opacity="0"},120);
+   if(await change("DELETE",{ids:[it.id]}))toast(it,"del");
+   else{li.style.maxHeight="";li.style.opacity="";sw.style.transform="";li.classList.remove("sg","armed")}}
+  else{sw.style.transform="";setTimeout(()=>li.classList.remove("sg","armed"),280)}};
+ sw.addEventListener("pointerup",end);sw.addEventListener("pointercancel",end)}
 function render(){
  const y=window.scrollY,tabs=$("tabs"),sx=tabs.scrollLeft,box=$("list");box.replaceChildren();
  const left=items.filter(x=>!x.done),done=items.filter(x=>x.done);
@@ -171,13 +191,12 @@ function render(){
   for(const it of rows){const li=el("li",it.done?"done":"");const b=el("button","tick");b.type="button";b.setAttribute("aria-pressed",!!it.done);
    const t=el("span","txt",String(it.t||""));if(it.by)t.append(el("small","","Lo puso "+it.by));
    b.append(icoEl(it),t,el("span","box",it.done?"✓":""));b.onclick=async()=>{const nd=!it.done;if(await change("PATCH",{id:it.id,done:nd}))toast(it,nd?"buy":"unbuy")};
-   const d=el("button","del","×");d.type="button";d.setAttribute("aria-label","Quitar "+it.t);d.onclick=async()=>{if(await change("DELETE",{ids:[it.id]}))toast(it,"del")};
-   li.append(b,d);ul.append(li)}
+   const sw=el("div","sw");sw.append(b);li.append(el("div","bgd","🗑️ Eliminar"),sw);swipe(li,sw,it);ul.append(li)}
   box.append(ul)};
  if(active<0){SECS.forEach((s,i)=>group(s,left.filter(x=>idx(x)==i),i));group("✅ En el carrito",done)}
  else{group(SECS[active],left.filter(x=>idx(x)==active));if(!cnt[active])box.append(el("p","none","Ya no falta nada aquí 🎉"));group("✅ En el carrito",done.filter(x=>idx(x)==active))}
  $("count").textContent=left.length==1?"Falta 1 cosa":"Faltan "+left.length+" cosas";
- $("empty").style.display=items.length?"none":"block";
+ $("empty").style.display=items.length?"none":"block";$("hint").style.display=items.length?"block":"none";
  $("clear").style.display=done.length?"block":"none";
  window.scrollTo(0,y);
 }
