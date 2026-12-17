@@ -77,8 +77,8 @@ li.done .txt{text-decoration:line-through;color:var(--muted)}
 const SECS=["👦 Para Sebas","👶 Para Camila","🍳 Desayunos","🧽 Aseo","🍓 Frutas","🥦 Verduras","🧴 Aseo personas","🛍️ Otros"];
 const HINTS=[[/sebas|lonchera/i,0],[/pañal|tetero|toallitas|f[oó]rmula|beb[eé]|camila/i,1],[/shampoo|champ[uú]|crema dental|cepillo|desodorante|jab[oó]n de ba|afeitar|toallas higi|bloqueador/i,5],[/detergente|cloro|papel|basura|lavaloza|limpia|esponja|escoba|suavizante/i,3],[/banano|aguacate|manzana|lim[oó]n|fruta|mango|fresa|uva|pera|piña|naranja|sand[ií]a/i,4],[/leche|huevo|queso|yogur|mantequilla|arepa|\bpan\b|caf[eé]|cereal|avena|chocolate/i,2]];
 const $=i=>document.getElementById(i);
-const sec=$("sec");SECS.forEach((s,i)=>sec.add(new Option(s,i)));sec.value=6;
-const idx=x=>{const i=SECS.indexOf(x.cat);return i<0?6:i};
+const sec=$("sec");SECS.forEach((s,i)=>sec.add(new Option(s,i)));sec.value=SECS.length-1;
+const idx=x=>{const i=SECS.indexOf(x.cat);return i<0?SECS.length-1:i};
 let manual=false,me="",clave="",items=[],armed=0,ver=0,busy=0;
 try{clave=localStorage.getItem("mercadito-clave")||""}catch(e){}
 async function api(method,body){
@@ -124,7 +124,7 @@ function render(){
 $("lock").onsubmit=e=>{e.preventDefault();clave=$("clave").value.trim();if(!clave)return;
  try{localStorage.setItem("mercadito-clave",clave)}catch(x){}$("clave").value="";note("");load()};
 $("add").onsubmit=async e=>{e.preventDefault();const t=$("item").value.trim();if(!t)return;
- const s=+sec.value;$("item").value="";manual=false;sec.value=6;note("");
+ const s=+sec.value;$("item").value="";manual=false;sec.value=SECS.length-1;note("");
  if(!await change("POST",{t,cat:SECS[s],by:me})&&!$("item").value)$("item").value=t};
 $("clear").onclick=()=>{const b=$("clear");
  if(!armed){b.textContent="Toca otra vez para borrarlos";armed=setTimeout(()=>{armed=0;b.textContent="Borrar lo que ya compramos"},3500);return}
