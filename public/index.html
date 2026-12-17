@@ -81,8 +81,8 @@ li.done .box{background:var(--accent);color:var(--on)}
 li.done .txt{text-decoration:line-through;color:var(--muted)}
 .sw{flex:1;min-width:0;display:flex;align-items:center;background:#fff;touch-action:pan-y;transition:transform .28s cubic-bezier(.2,.9,.3,1);will-change:transform}
 li{position:relative;overflow:hidden;transition:max-height .22s ease,opacity .22s}
-.bgd{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;background:#ef4444;color:#fff;font-weight:700;opacity:0;transition:background .15s}
-li.sg .bgd{opacity:1}li.sg.armed .bgd{background:#b91c1c}
+.bgd{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;background:#fce7f3;color:#be185d;font-weight:700;opacity:0;transition:background .15s,color .15s}
+li.sg .bgd{opacity:1}li.sg.armed .bgd{background:#ec4899;color:#fff}
 #hint{display:none;margin:10px 2px 0;color:var(--muted);font-size:13px}
 #empty{display:none;text-align:center;color:var(--muted);margin:32px 0}
 #clear{display:none;width:100%;margin-top:20px;min-height:48px;background:none;border:1px solid var(--line);border-radius:12px;color:var(--muted)}
@@ -146,7 +146,7 @@ showMe();
 $("me").onclick=()=>{$("namebox").style.display="grid";$("name").value=me;$("name").focus()};
 $("namebox").onsubmit=e=>{e.preventDefault();const v=$("name").value.trim();if(!v)return;me=v;try{localStorage.setItem("mercado-nombre",me)}catch(x){}showMe()};
 let toastT=0;
-const TK={add:[0,"#22c55e","M5 12.5l4.5 4.5L19 7"],buy:["¡Comprado!","#22c55e","M5 12.5l4.5 4.5L19 7"],unbuy:["Vuelve a la lista","#f59e0b","M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"],del:["Eliminado de la lista","#ef4444","M6 6l12 12M18 6L6 18"],clear:["Borrados de la lista","#ef4444","M6 6l12 12M18 6L6 18"]};
+const TK={add:[0,"#22c55e","M5 12.5l4.5 4.5L19 7"],buy:["¡Comprado!","#22c55e","M5 12.5l4.5 4.5L19 7"],unbuy:["Vuelve a la lista","#f59e0b","M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"],del:["Eliminado de la lista","#ec4899","M6 6l12 12M18 6L6 18"],clear:["Borrados de la lista","#ec4899","M6 6l12 12M18 6L6 18"]};
 function toast(it,k="add"){const n=$("toast"),c=TK[k];
  n.querySelector(".tico").replaceChildren(icoEl(it).firstChild||"🛒");
  n.querySelector("small").textContent=c[0]||"Agregado a "+it.cat.replace(/^\S+\s/,"");
