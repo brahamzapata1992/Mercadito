@@ -1,1 +1,1 @@
-{"name":"Mercadito","short_name":"Mercadito","start_url":"/","display":"standalone","background_color":"#ffe0ec","theme_color":"#ffe0ec","icons":[{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]}
+{"name":"Mercadito","short_name":"Mercadito","id":"/","start_url":"/","scope":"/","display":"standalone","background_color":"#ffffff","theme_color":"#ffffff","icons":[{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]}
