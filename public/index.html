@@ -74,7 +74,7 @@ li.done .txt{text-decoration:line-through;color:var(--muted)}
 <button id="clear" type="button">Borrar lo que ya compramos</button>
 </main>
 <script>
-const SECS=["👦 Para Sebas","👶 Para Camila","🍳 Desayunos","🧽 Aseo","🍓 Frutas","🧴 Aseo personas","🛍️ Otros"];
+const SECS=["👦 Para Sebas","👶 Para Camila","🍳 Desayunos","🧽 Aseo","🍓 Frutas","🥦 Verduras","🧴 Aseo personas","🛍️ Otros"];
 const HINTS=[[/sebas|lonchera/i,0],[/pañal|tetero|toallitas|f[oó]rmula|beb[eé]|camila/i,1],[/shampoo|champ[uú]|crema dental|cepillo|desodorante|jab[oó]n de ba|afeitar|toallas higi|bloqueador/i,5],[/detergente|cloro|papel|basura|lavaloza|limpia|esponja|escoba|suavizante/i,3],[/banano|aguacate|manzana|lim[oó]n|fruta|mango|fresa|uva|pera|piña|naranja|sand[ií]a/i,4],[/leche|huevo|queso|yogur|mantequilla|arepa|\bpan\b|caf[eé]|cereal|avena|chocolate/i,2]];
 const $=i=>document.getElementById(i);
 const sec=$("sec");SECS.forEach((s,i)=>sec.add(new Option(s,i)));sec.value=6;
