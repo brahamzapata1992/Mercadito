@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercadito</title>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mercadito">
+<meta name="theme-color" content="#ffe0ec">
+<style>
+/* lista móvil de una columna: escribir arriba, secciones abajo */
+:root{--bg:#ffdbe9;--card:#fffffff0;--ink:#5b1a3a;--muted:#8a476a;--accent:#c62a6f;--on:#fff;--line:#f3c3da;--font:'Nunito',system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{background:#ecdcff}
+body{margin:0;min-height:100vh;background:linear-gradient(165deg,#ffe0ec,#ffd1e3 55%,#ecdcff);color:var(--ink);font:17px/1.4 var(--font)}
+main{max-width:520px;margin:auto;padding:20px 16px 60px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap">
+</head>
+<body>
+<main>
+<style>
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:28px;font-weight:800;margin:0;text-wrap:balance}
+#count{color:var(--muted);margin:4px 0 16px}
+#me{background:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;color:var(--muted)}
+#note{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
+</style>
+<header><h1>🛒 Mercadito</h1><button id="me" type="button">¿Quién eres?</button></header>
+<p id="count">Cargando la lista...</p>
+<div id="note" role="status"></div>
+<style>
+form[hidden]{display:none}
+form{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+form input,form select{width:100%;min-width:0;min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.primary{min-height:48px;background:var(--accent);color:var(--on);border:0;border-radius:12px;padding:0 18px;font-weight:800}
+#lock{margin-bottom:12px}
+#namebox{display:none;margin-bottom:12px}
+</style>
+<form id="namebox">
+<label for="name">Escribe tu nombre, así se ve quién agrega cada cosa</label>
+<div class="row"><input id="name" maxlength="30" placeholder="Tu nombre"><button class="primary">Listo</button></div>
+</form>
+<form id="lock" hidden>
+<label for="clave">Escribe la clave de la casa</label>
+<div class="row"><input id="clave" type="password" placeholder="Clave"><button class="primary">Entrar</button></div>
+</form>
+<form id="add" hidden>
+<input id="item" maxlength="100" placeholder="¿Qué falta? leche, huevos, arepas..." aria-label="Producto" autocomplete="off">
+<div class="row"><select id="sec" aria-label="Sección"></select><button class="primary">Agregar</button></div>
+</form>
+<style>
+h2{font-size:15px;font-weight:800;color:var(--muted);margin:22px 0 8px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.tick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 12px;background:none;border:0;text-align:left}
+.box{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;font-weight:800}
+.txt{min-width:0;overflow-wrap:anywhere;font-weight:700}
+.txt small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+li.done .box{background:var(--accent);color:var(--on)}
+li.done .txt{text-decoration:line-through;color:var(--muted)}
+.del{flex:none;width:44px;height:48px;background:none;border:0;color:var(--muted);font-size:22px}
+#empty{display:none;text-align:center;color:var(--muted);margin:32px 0}
+#clear{display:none;width:100%;margin-top:20px;min-height:48px;background:none;border:1px solid var(--line);border-radius:12px;color:var(--muted)}
+</style>
+<div id="list"></div>
+<p id="empty">No falta nada por ahora 🎉</p>
+<button id="clear" type="button">Borrar lo que ya compramos</button>
+</main>
+<script>
+const SECS=["👦 Para Sebas","👶 Para Camila","🍳 Desayunos","🧽 Aseo","🍓 Frutas","🧴 Aseo personas","🛍️ Otros"];
+const HINTS=[[/sebas|lonchera/i,0],[/pañal|tetero|toallitas|f[oó]rmula|beb[eé]|camila/i,1],[/shampoo|champ[uú]|crema dental|cepillo|desodorante|jab[oó]n de ba|afeitar|toallas higi|bloqueador/i,5],[/detergente|cloro|papel|basura|lavaloza|limpia|esponja|escoba|suavizante/i,3],[/banano|aguacate|manzana|lim[oó]n|fruta|mango|fresa|uva|pera|piña|naranja|sand[ií]a/i,4],[/leche|huevo|queso|yogur|mantequilla|arepa|\bpan\b|caf[eé]|cereal|avena|chocolate/i,2]];
+const $=i=>document.getElementById(i);
+const sec=$("sec");SECS.forEach((s,i)=>sec.add(new Option(s,i)));sec.value=6;
+const idx=x=>{const i=SECS.indexOf(x.cat);return i<0?6:i};
+let manual=false,me="",clave="",items=[],armed=0,ver=0,busy=0;
+try{clave=localStorage.getItem("mercadito-clave")||""}catch(e){}
+async function api(method,body){
+ const r=await fetch("/api/items",{method,headers:{"x-clave":encodeURIComponent(clave),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok){if(r.status==401)locked(true);throw new Error(d.error||"No se pudo conectar.")}
+ return d}
+function locked(v){$("lock").hidden=!v;$("add").hidden=v;if(v){items=[];$("list").replaceChildren();$("clear").style.display="none";$("empty").style.display="none";$("count").textContent=""}}
+async function load(){
+ if(!clave){locked(true);return}
+ if(busy)return;const v=ver;
+ try{const d=await api("GET");if(v!=ver||busy)return;locked(false);note("");items=d.items.sort((a,b)=>a.at-b.at);render()}
+ catch(e){note(e.message)}}
+async function change(method,body){
+ busy++;ver++;
+ try{await api(method,body);return true}catch(e){note(e.message);return false}
+ finally{busy--;if(!busy)load()}}
+try{me=localStorage.getItem("mercado-nombre")||""}catch(e){}
+function showMe(){$("me").textContent=me?"Soy "+me:"¿Quién eres?";$("namebox").style.display=me?"none":"grid"}
+showMe();
+$("me").onclick=()=>{$("namebox").style.display="grid";$("name").value=me;$("name").focus()};
+$("namebox").onsubmit=e=>{e.preventDefault();const v=$("name").value.trim();if(!v)return;me=v;try{localStorage.setItem("mercado-nombre",me)}catch(x){}showMe()};
+sec.onchange=()=>manual=true;
+$("item").oninput=()=>{if(manual)return;const h=HINTS.find(([r])=>r.test($("item").value));sec.value=h?h[1]:6};
+function note(t){const n=$("note");n.textContent=t||"";n.style.display=t?"block":"none"}
+function el(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x}
+function render(){
+ const box=$("list");box.replaceChildren();
+ const left=items.filter(x=>!x.done),done=items.filter(x=>x.done);
+ const group=(title,rows)=>{if(!rows.length)return;box.append(el("h2","",title));const ul=el("ul");
+  for(const it of rows){const li=el("li",it.done?"done":"");const b=el("button","tick");b.type="button";b.setAttribute("aria-pressed",!!it.done);
+   const t=el("span","txt",String(it.t||""));if(it.by)t.append(el("small","","Lo puso "+it.by));
+   b.append(el("span","box",it.done?"✓":""),t);b.onclick=()=>change("PATCH",{id:it.id,done:!it.done});
+   const d=el("button","del","×");d.type="button";d.setAttribute("aria-label","Quitar "+it.t);d.onclick=()=>change("DELETE",{ids:[it.id]});
+   li.append(b,d);ul.append(li)}
+  box.append(ul)};
+ SECS.forEach((s,i)=>group(s,left.filter(x=>idx(x)==i)));
+ group("✅ En el carrito",done);
+ $("count").textContent=left.length==1?"Falta 1 cosa":"Faltan "+left.length+" cosas";
+ $("empty").style.display=items.length?"none":"block";
+ $("clear").style.display=done.length?"block":"none";
+}
+$("lock").onsubmit=e=>{e.preventDefault();clave=$("clave").value.trim();if(!clave)return;
+ try{localStorage.setItem("mercadito-clave",clave)}catch(x){}$("clave").value="";note("");load()};
+$("add").onsubmit=async e=>{e.preventDefault();const t=$("item").value.trim();if(!t)return;
+ const s=+sec.value;$("item").value="";manual=false;sec.value=6;note("");
+ if(!await change("POST",{t,cat:SECS[s],by:me})&&!$("item").value)$("item").value=t};
+$("clear").onclick=()=>{const b=$("clear");
+ if(!armed){b.textContent="Toca otra vez para borrarlos";armed=setTimeout(()=>{armed=0;b.textContent="Borrar lo que ya compramos"},3500);return}
+ clearTimeout(armed);armed=0;b.textContent="Borrar lo que ya compramos";
+ change("DELETE",{ids:items.filter(x=>x.done).map(x=>x.id)})};
+load();
+setInterval(()=>{if(!document.hidden&&clave)load()},8000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+</script>
+</body>
+</html>
