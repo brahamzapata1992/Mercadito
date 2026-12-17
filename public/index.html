@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mercadito</title>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -13,6 +13,7 @@
 /* lista móvil de una columna: escribir arriba, secciones abajo */
 :root{--bg:#f3f0fa;--card:#fff;--ink:#1b1530;--muted:#5b5670;--accent:#5b21b6;--on:#fff;--line:#e6e0f2;--font:'Inter',system-ui,sans-serif;--head:'Space Grotesk','Inter',system-ui,sans-serif;color-scheme:light}
 *{box-sizing:border-box}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 html{background:#fff}
 body{margin:0;min-height:100vh;background:#fff;color:var(--ink);font:17px/1.4 var(--font)}
 main{max-width:520px;margin:auto;padding:20px 16px 60px}
@@ -188,6 +189,7 @@ $("clear").onclick=()=>{const b=$("clear");
  if(!armed){b.textContent="Toca otra vez para borrarlos";armed=setTimeout(()=>{armed=0;b.textContent="Borrar lo que ya compramos"},3500);return}
  clearTimeout(armed);armed=0;b.textContent="Borrar lo que ya compramos";
  change("DELETE",{ids:items.filter(x=>x.done).map(x=>x.id)})};
+['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,x=>x.preventDefault()));
 load();
 setInterval(()=>{if(!document.hidden&&clave)load()},8000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
