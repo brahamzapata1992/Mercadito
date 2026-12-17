@@ -1,11 +1,30 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
+import { createClient } from "redis";
 
 const KEY = "mercadito:items";
 const env = process.env;
 const URL_ = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL;
 const TOKEN = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
 
+// Vercel puede conectar la base por REST (Upstash) o solo con una URL redis:// (REDIS_URL).
+const TCP_URL = env.REDIS_URL || Object.entries(env).find(([k, v]) => k.endsWith("REDIS_URL") && /^rediss?:/.test(v))?.[1];
+let client;
+async function tcp(cmd) {
+  if (!client) {
+    client = (async () => {
+      const c = createClient({ url: TCP_URL, socket: { connectTimeout: 5000, reconnectStrategy: false } });
+      c.on("error", () => {});
+      c.on("end", () => { client = undefined; });
+      await c.connect();
+      return c;
+    })();
+    client.catch(() => { client = undefined; });
+  }
+  return (await client).sendCommand(cmd.map(String));
+}
+
 async function redis(...cmd) {
+  if (!URL_ || !TOKEN) return tcp(cmd);
   const r = await fetch(URL_, {
     method: "POST",
     headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
@@ -26,7 +45,7 @@ function authorized(req) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (!env.MERCADO_CLAVE) return res.status(503).json({ error: "Falta poner MERCADO_CLAVE en Vercel y volver a desplegar." });
-  if (!URL_ || !TOKEN) return res.status(503).json({ error: "Falta conectar la base de datos (Upstash) en Vercel y volver a desplegar." });
+  if (!TCP_URL && (!URL_ || !TOKEN)) return res.status(503).json({ error: "Falta conectar la base de datos (Redis) en Vercel y volver a desplegar." });
   if (!authorized(req)) return res.status(401).json({ error: "Esa no es la clave." });
 
   try {
