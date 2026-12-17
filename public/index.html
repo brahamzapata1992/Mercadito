@@ -19,6 +19,7 @@ main{max-width:520px;margin:auto;padding:20px 16px 60px}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+li .ico{font-size:26px;line-height:1;margin:0 10px 0 2px;flex:none}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap">
 </head>
@@ -75,7 +76,9 @@ li.done .txt{text-decoration:line-through;color:var(--muted)}
 </main>
 <script>
 const SECS=["👦 Para Sebas","👶 Para Camila","🍳 Desayunos","🧽 Aseo","🍓 Frutas","🥦 Verduras","🧴 Aseo personas","🛍️ Otros"];
-const HINTS=[[/sebas|lonchera/i,0],[/pañal|tetero|toallitas|f[oó]rmula|beb[eé]|camila/i,1],[/shampoo|champ[uú]|crema dental|cepillo|desodorante|jab[oó]n de ba|afeitar|toallas higi|bloqueador/i,5],[/detergente|cloro|papel|basura|lavaloza|limpia|esponja|escoba|suavizante/i,3],[/banano|aguacate|manzana|lim[oó]n|fruta|mango|fresa|uva|pera|piña|naranja|sand[ií]a/i,4],[/leche|huevo|queso|yogur|mantequilla|arepa|\bpan\b|caf[eé]|cereal|avena|chocolate/i,2]];
+const HINTS=[[/sebas|lonchera/i,0],[/pañal|tetero|toallitas|f[oó]rmula|beb[eé]|camila/i,1],[/shampoo|champ[uú]|crema dental|cepillo|desodorante|jab[oó]n de ba|afeitar|toallas higi|bloqueador/i,6],[/detergente|cloro|papel|basura|lavaloza|limpia|esponja|escoba|suavizante/i,3],[/banano|aguacate|manzana|lim[oó]n|fruta|mango|fresa|uva|pera|piña|naranja|sand[ií]a/i,4],[/tomate|cebolla|zanahoria|papa|lechuga|br[oó]coli|pepino|pimenti|ajo|cilantro|espinaca|yuca|pl[aá]tano|ma[ií]z|verdura|habichuela|repollo|coliflor|ahuyama|apio/i,5],[/leche|huevo|queso|yogur|mantequilla|arepa|\bpan\b|caf[eé]|cereal|avena|chocolate/i,2]];
+const ICONS=[[/leche/i,"🥛"],[/huevo/i,"🥚"],[/queso/i,"🧀"],[/yogur/i,"🥣"],[/mantequilla/i,"🧈"],[/arepa/i,"🫓"],[/\bpan\b/i,"🍞"],[/caf[eé]/i,"☕"],[/cereal|avena/i,"🥣"],[/chocolate/i,"🍫"],[/banano|guineo/i,"🍌"],[/aguacate/i,"🥑"],[/manzana/i,"🍎"],[/lim[oó]n/i,"🍋"],[/mango/i,"🥭"],[/fresa/i,"🍓"],[/uva/i,"🍇"],[/pera/i,"🍐"],[/piña/i,"🍍"],[/naranja/i,"🍊"],[/sand[ií]a/i,"🍉"],[/tomate/i,"🍅"],[/cebolla/i,"🧅"],[/zanahoria/i,"🥕"],[/papa/i,"🥔"],[/lechuga|espinaca/i,"🥬"],[/br[oó]coli/i,"🥦"],[/pepino/i,"🥒"],[/pimenti/i,"🫑"],[/ajo/i,"🧄"],[/ma[ií]z/i,"🌽"],[/pl[aá]tano/i,"🍌"],[/carne|res\b/i,"🥩"],[/pollo/i,"🍗"],[/pescado|at[uú]n/i,"🐟"],[/arroz/i,"🍚"],[/pasta|espagueti/i,"🍝"],[/agua/i,"💧"],[/jugo/i,"🧃"],[/pañal/i,"👶"],[/tetero|f[oó]rmula/i,"🍼"],[/shampoo|champ[uú]/i,"🧴"],[/jab[oó]n/i,"🧼"],[/cepillo|crema dental/i,"🪥"],[/papel/i,"🧻"],[/detergente|suavizante|cloro|lavaloza/i,"🧽"],[/basura/i,"🗑️"]];
+const iconFor=(t,c)=>{const h=ICONS.find(([r])=>r.test(t));return h?h[1]:(String(c||"").split(" ")[0]||"🛍️")};
 const $=i=>document.getElementById(i);
 const sec=$("sec");SECS.forEach((s,i)=>sec.add(new Option(s,i)));sec.value=SECS.length-1;
 const idx=x=>{const i=SECS.indexOf(x.cat);return i<0?SECS.length-1:i};
@@ -102,7 +105,7 @@ showMe();
 $("me").onclick=()=>{$("namebox").style.display="grid";$("name").value=me;$("name").focus()};
 $("namebox").onsubmit=e=>{e.preventDefault();const v=$("name").value.trim();if(!v)return;me=v;try{localStorage.setItem("mercado-nombre",me)}catch(x){}showMe()};
 sec.onchange=()=>manual=true;
-$("item").oninput=()=>{if(manual)return;const h=HINTS.find(([r])=>r.test($("item").value));sec.value=h?h[1]:6};
+$("item").oninput=()=>{if(manual)return;const h=HINTS.find(([r])=>r.test($("item").value));sec.value=h?h[1]:SECS.length-1};
 function note(t){const n=$("note");n.textContent=t||"";n.style.display=t?"block":"none"}
 function el(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x}
 function render(){
@@ -111,7 +114,7 @@ function render(){
  const group=(title,rows)=>{if(!rows.length)return;box.append(el("h2","",title));const ul=el("ul");
   for(const it of rows){const li=el("li",it.done?"done":"");const b=el("button","tick");b.type="button";b.setAttribute("aria-pressed",!!it.done);
    const t=el("span","txt",String(it.t||""));if(it.by)t.append(el("small","","Lo puso "+it.by));
-   b.append(el("span","box",it.done?"✓":""),t);b.onclick=()=>change("PATCH",{id:it.id,done:!it.done});
+   b.append(el("span","box",it.done?"✓":""),el("span","ico",iconFor(it.t,it.cat)),t);b.onclick=()=>change("PATCH",{id:it.id,done:!it.done});
    const d=el("button","del","×");d.type="button";d.setAttribute("aria-label","Quitar "+it.t);d.onclick=()=>change("DELETE",{ids:[it.id]});
    li.append(b,d);ul.append(li)}
   box.append(ul)};
