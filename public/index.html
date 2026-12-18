@@ -33,7 +33,7 @@ h1{font:700 34px/1.1 var(--head);letter-spacing:-1px;margin:0;text-wrap:balance}
 #me{background:#ede7ff;border:0;border-radius:99px;padding:8px 14px;color:#4c1d95;font-weight:600}
 #note{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
 </style>
-<header><h1>🛒 Mercadito</h1><button id="me" type="button">¿Quién eres?</button></header>
+<header><h1><button id="cart" type="button" aria-pressed="false" aria-label="Avisos de la lista"><span class="cemo">🛒</span><svg class="food" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(6 13) scale(.96)" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="0" width="9" height="40" rx="4.5" fill="#e8b25a" stroke="#b9791f" stroke-width="1.6" transform="rotate(-16 13 20)"/><circle cx="35" cy="21" r="12" fill="#4ade80" stroke="#15803d" stroke-width="1.6"/><path d="M35 10Q31 21 35 32M27 17Q34 22 43 17" stroke="#15803d" stroke-width="1.4" fill="none"/><path d="M47 18L56 21L42 46Z" fill="#fb923c" stroke="#c2410c" stroke-width="1.6"/><path d="M47 18Q41 10 46 6M51 19Q52 10 58 11" stroke="#15803d" stroke-width="2" fill="none"/><circle cx="19" cy="35" r="9" fill="#ef4444" stroke="#b91c1c" stroke-width="1.6"/><path d="M19 26Q19 21 24 20" stroke="#15803d" stroke-width="1.8" fill="none"/></g></svg></button> Mercadito</h1><button id="me" type="button">¿Quién eres?</button></header>
 <p id="count">Cargando la lista...</p>
 <div id="note" role="status"></div>
 <style>
@@ -46,6 +46,9 @@ h1{font:700 34px/1.1 var(--head);letter-spacing:-1px;margin:0;text-wrap:balance}
 #toast b{display:block;font:700 16px/1.25 var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #toast .ck{flex:none;width:24px;height:24px;border-radius:50%;background:#22c55e;display:grid;place-items:center}
 #toast .ck svg{width:14px;height:14px}
+#cart{position:relative;display:inline-block;background:none;border:0;padding:0;margin:0 .1em 0 0;font:inherit;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;vertical-align:baseline}
+#cart .food{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transform:scale(.55) translateY(10px);transform-origin:30% 55%;transition:opacity .3s,transform .5s cubic-bezier(.34,1.56,.64,1)}
+#cart.on .food{opacity:1;transform:none}
 </style>
 <div id="toast" role="status" aria-live="polite"><span class="tico"></span><span class="ttx"><small></small><b></b></span><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span></div>
 <style>
@@ -134,19 +137,19 @@ function locked(v){$("lock").hidden=!v;$("add").hidden=v;$("tabs").hidden=v;$("f
 async function load(){
  if(!clave){locked(true);return}
  if(busy)return;const v=ver;
- try{const d=await api("GET");if(v!=ver||busy)return;locked(false);note("");const nx=d.items.sort((a,b)=>a.at-b.at),same=JSON.stringify(nx)==JSON.stringify(items);items=nx;if(!same||!shown){shown=1;render()}}
+ try{const d=await api("GET");if(v!=ver||busy)return;locked(false);note("");if(!pushInit){pushInit=1;initPush()}const nx=d.items.sort((a,b)=>a.at-b.at),same=JSON.stringify(nx)==JSON.stringify(items);items=nx;if(!same||!shown){shown=1;render()}}
  catch(e){note(e.message)}}
 async function change(method,body){
  busy++;ver++;
  try{await api(method,body);return true}catch(e){note(e.message);return false}
  finally{busy--;if(!busy)load()}}
 try{me=localStorage.getItem("mercado-nombre")||""}catch(e){}
-function showMe(){$("me").textContent=me?"Soy "+me:"¿Quién eres?";$("namebox").style.display=me?"none":"grid"}
+function showMe(){if(avOn&&me)subscribe().catch(()=>{});$("me").textContent=me?"Soy "+me:"¿Quién eres?";$("namebox").style.display=me?"none":"grid"}
 showMe();
 $("me").onclick=()=>{$("namebox").style.display="grid";$("name").value=me;$("name").focus()};
 $("namebox").onsubmit=e=>{e.preventDefault();const v=$("name").value.trim();if(!v)return;me=v;try{localStorage.setItem("mercado-nombre",me)}catch(x){}showMe()};
 let toastT=0;
-const TK={add:[0,"#22c55e","M5 12.5l4.5 4.5L19 7"],buy:["¡Comprado!","#22c55e","M5 12.5l4.5 4.5L19 7"],unbuy:["Vuelve a la lista","#f59e0b","M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"],del:["Eliminado de la lista","#ec4899","M6 6l12 12M18 6L6 18"],clear:["Borrados de la lista","#ec4899","M6 6l12 12M18 6L6 18"]};
+const TK={add:[0,"#22c55e","M5 12.5l4.5 4.5L19 7"],buy:["¡Comprado!","#22c55e","M5 12.5l4.5 4.5L19 7"],unbuy:["Vuelve a la lista","#f59e0b","M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"],del:["Eliminado de la lista","#ec4899","M6 6l12 12M18 6L6 18"],avon:["Avisos activados","#22c55e","M5 12.5l4.5 4.5L19 7"],avoff:["Avisos apagados","#9ca3af","M6 6l12 12M18 6L6 18"],info:["Para activar los avisos","#f59e0b","M12 6v8M12 18v.5"],clear:["Borrados de la lista","#ec4899","M6 6l12 12M18 6L6 18"]};
 function toast(it,k="add"){const n=$("toast"),c=TK[k];
  n.querySelector(".tico").replaceChildren(icoEl(it).firstChild||"🛒");
  n.querySelector("small").textContent=c[0]||"Agregado a "+it.cat.replace(/^\S+\s/,"");
@@ -190,7 +193,7 @@ function render(){
   box.append(h);const ul=el("ul");
   for(const it of rows){const li=el("li",it.done?"done":"");const b=el("button","tick");b.type="button";b.setAttribute("aria-pressed",!!it.done);
    const t=el("span","txt",String(it.t||""));if(it.by)t.append(el("small","","Lo puso "+it.by));
-   b.append(icoEl(it),t,el("span","box",it.done?"✓":""));b.onclick=async()=>{const nd=!it.done;if(await change("PATCH",{id:it.id,done:nd}))toast(it,nd?"buy":"unbuy")};
+   b.append(icoEl(it),t,el("span","box",it.done?"✓":""));b.onclick=async()=>{autoAsk();const nd=!it.done;if(await change("PATCH",{id:it.id,done:nd}))toast(it,nd?"buy":"unbuy")};
    const sw=el("div","sw");sw.append(b);li.append(el("div","bgd","🗑️ Eliminar"),sw);swipe(li,sw,it);ul.append(li)}
   box.append(ul)};
  if(active<0){SECS.forEach((s,i)=>group(s,left.filter(x=>idx(x)==i),i));group("✅ En el carrito",done)}
@@ -203,13 +206,52 @@ function render(){
 $("fab").onclick=()=>{window.scrollTo({top:0,behavior:"smooth"});$("item").focus({preventScroll:true})};
 $("lock").onsubmit=e=>{e.preventDefault();clave=$("clave").value.trim();if(!clave)return;
  try{localStorage.setItem("mercadito-clave",clave)}catch(x){}$("clave").value="";note("");load()};
-$("add").onsubmit=async e=>{e.preventDefault();const t=$("item").value.trim();if(!t)return;
+$("add").onsubmit=async e=>{e.preventDefault();autoAsk();const t=$("item").value.trim();if(!t)return;
  const cat=catFor(t);$("item").value="";note("");
  if(await change("POST",{t,cat,by:me}))toast({t,cat});else if(!$("item").value)$("item").value=t};
 $("clear").onclick=()=>{const b=$("clear");
  if(!armed){b.textContent="Toca otra vez para borrarlos";armed=setTimeout(()=>{armed=0;b.textContent="Borrar lo que ya compramos"},3500);return}
  clearTimeout(armed);armed=0;b.textContent="Borrar lo que ya compramos";
  {const ids=items.filter(x=>x.done).map(x=>x.id);change("DELETE",{ids}).then(ok=>ok&&toast({t:ids.length+(ids.length==1?" producto":" productos"),cat:"🗑️ x"},"clear"))}};
+
+// ---- Avisos (notificaciones push + numerito del ícono) ----
+const PUSH_OK="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const avOff=()=>{try{return localStorage.getItem("mercadito-avisos")==="off"}catch(x){return false}};
+const avSet=v=>{try{v?localStorage.setItem("mercadito-avisos","off"):localStorage.removeItem("mercadito-avisos")}catch(x){}};
+var avOn=false,pushInit=0;
+const paintCart=()=>{$("cart").classList.toggle("on",avOn);$("cart").setAttribute("aria-pressed",avOn)};
+const pj=(body,method="POST")=>fetch("/api/push",{method,headers:{"x-clave":encodeURIComponent(clave),"Content-Type":"application/json"},body:method=="GET"?undefined:JSON.stringify(body)}).then(r=>r.json());
+const b64=s=>{const r=atob((s+"=".repeat((4-s.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function subscribe(){
+ const r=await navigator.serviceWorker.register("/sw.js").then(()=>navigator.serviceWorker.ready);
+ let sub=await r.pushManager.getSubscription();
+ if(!sub){const k=(await pj(null,"GET")).key;sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k)})}
+ await pj({action:"subscribe",sub:sub.toJSON(),name:me});return sub}
+async function turnOn(){
+ let p=Notification.permission;if(p==="default")p=await Notification.requestPermission();
+ if(p!=="granted"){avOn=false;paintCart();return "denied"}
+ avSet(0);try{await subscribe()}catch(x){avOn=false;paintCart();return "error"}
+ avOn=true;paintCart();return "ok"}
+async function seen(){
+ try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(x){}
+ if(!PUSH_OK||!avOn||!clave)return;
+ try{const r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();if(s)await pj({action:"seen",endpoint:s.endpoint})}catch(x){}}
+async function initPush(){
+ if(PUSH_OK&&Notification.permission==="granted"&&!avOff()){try{await subscribe();avOn=true}catch(x){avOn=false}}
+ paintCart();seen()}
+let asked=0;try{asked=localStorage.getItem("mercadito-pidio")?1:0}catch(x){}
+function autoAsk(){ // el iPhone solo deja pedir el permiso cuando la persona toca algo
+ if(!PUSH_OK||asked||Notification.permission!=="default")return;asked=1;try{localStorage.setItem("mercadito-pidio","1")}catch(x){}
+ turnOn().then(r=>r==="ok"&&toast({t:"Te avisamos de lo nuevo",cat:"🛒 x"},"avon"))}
+$("cart").onclick=async()=>{
+ if(!PUSH_OK){toast({t:"Ábrela desde el ícono de inicio",cat:"📲 x"},"info");return}
+ if(avOn){avOn=false;paintCart();avSet(1);
+  try{const r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();if(s){await pj({action:"unsubscribe",endpoint:s.endpoint});await s.unsubscribe()}}catch(x){}
+  try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(x){}
+  toast({t:"No te avisaremos",cat:"🔕 x"},"avoff");return}
+ const r=await turnOn();
+ toast(r=="ok"?{t:"Te avisamos de lo nuevo",cat:"🛒 x"}:{t:"Actívalos en Ajustes › Notificaciones",cat:"⚙️ x"},r=="ok"?"avon":"info")};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")seen()});
 ['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,x=>x.preventDefault()));
 load();
 setInterval(()=>{if(!document.hidden&&clave)load()},8000);
